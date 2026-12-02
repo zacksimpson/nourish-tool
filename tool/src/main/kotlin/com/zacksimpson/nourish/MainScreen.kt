@@ -15,6 +15,7 @@ import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
@@ -30,13 +31,12 @@ import com.zacksimpson.nourish.screens.ContextPickerScreen
 import com.zacksimpson.nourish.screens.EntryDetailScreen
 import com.zacksimpson.nourish.screens.HistoryTab
 import com.zacksimpson.nourish.screens.LogTab
-import com.zacksimpson.nourish.screens.SearchScreen
+import com.zacksimpson.nourish.screens.SearchResultsScreen
 import com.zacksimpson.nourish.screens.SettingsScreen
 import com.zacksimpson.nourish.ui.NourishTheme
-import com.zacksimpson.nourish.ui.TextEditorRequest
-import com.zacksimpson.nourish.ui.TextEditorScreen
 import com.zacksimpson.nourish.ui.ToastScreen
 import java.time.YearMonth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -154,6 +154,23 @@ class MainScreen(sealedActivity: SealedLightActivity) :
         AppDataStore.nourishState(lightContext.dataStore),
     )
 
+    private fun edit(title: String, text: String, onSubmit: (String) -> Unit) {
+        editText(title = title, text = text, submitLabel = "DONE") { result ->
+            if (result is LightTextEditResult.Submitted) onSubmit(result.text)
+        }
+    }
+
+    private fun searchFood() {
+        editText(title = "Nutrition Lookup", text = "", singleLine = true, submitIcon = LightIcons.SEARCH) { result ->
+            val query = (result as? LightTextEditResult.Submitted)?.text?.trim().orEmpty()
+            if (query.isEmpty()) return@editText
+            // wait a turn so the editor has closed before opening the results
+            viewModel.viewModelScope.launch(Dispatchers.Main) {
+                navigateTo(screenFactory = { SearchResultsScreen(it, query) })
+            }
+        }
+    }
+
     @Composable
     override fun Content() {
         NourishTheme {
@@ -192,34 +209,19 @@ class MainScreen(sealedActivity: SealedLightActivity) :
                             signalRatings = signalRatings,
                             tags = tags,
                             onEditBreakfast = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("breakfast", breakfast)) },
-                                    resultCallback = { viewModel.setBreakfast(it) },
-                                )
+                                edit("breakfast", breakfast, viewModel::setBreakfast)
                             },
                             onEditLunch = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("lunch", lunch)) },
-                                    resultCallback = { viewModel.setLunch(it) },
-                                )
+                                edit("lunch", lunch, viewModel::setLunch)
                             },
                             onEditDinner = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("dinner", dinner)) },
-                                    resultCallback = { viewModel.setDinner(it) },
-                                )
+                                edit("dinner", dinner, viewModel::setDinner)
                             },
                             onEditSnacks = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("snacks", snacks)) },
-                                    resultCallback = { viewModel.setSnacks(it) },
-                                )
+                                edit("snacks", snacks, viewModel::setSnacks)
                             },
                             onEditNote = {
-                                navigateTo(
-                                    screenFactory = { TextEditorScreen(it, TextEditorRequest("notes", note)) },
-                                    resultCallback = { viewModel.setNote(it) },
-                                )
+                                edit("notes", note, viewModel::setNote)
                             },
                             onToggleSignal = { id, rating -> viewModel.toggleSignal(id, rating) },
                             onEditContext = {
@@ -274,7 +276,7 @@ class MainScreen(sealedActivity: SealedLightActivity) :
                         ),
                         LightBarButton.LightIcon(
                             LightIcons.SEARCH,
-                            onClick = { navigateTo(screenFactory = { SearchScreen(it) }) },
+                            onClick = { searchFood() },
                         ),
                     ),
                 )

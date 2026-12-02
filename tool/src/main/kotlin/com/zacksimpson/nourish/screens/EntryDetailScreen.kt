@@ -19,6 +19,7 @@ import androidx.lifecycle.viewModelScope
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
@@ -40,8 +41,6 @@ import com.zacksimpson.nourish.data.getTagLabel
 import com.zacksimpson.nourish.data.todayDateString
 import com.zacksimpson.nourish.ui.EntryForm
 import com.zacksimpson.nourish.ui.NourishTheme
-import com.zacksimpson.nourish.ui.TextEditorRequest
-import com.zacksimpson.nourish.ui.TextEditorScreen
 import com.zacksimpson.nourish.ui.ToastScreen
 import com.zacksimpson.nourish.ui.ratingLabel
 import java.time.LocalDate
@@ -158,6 +157,12 @@ class EntryDetailScreen(
         initialDate,
     )
 
+    private fun edit(title: String, text: String, onSubmit: (String) -> Unit) {
+        editText(title = title, text = text, submitLabel = "DONE") { result ->
+            if (result is LightTextEditResult.Submitted) onSubmit(result.text)
+        }
+    }
+
     @Composable
     override fun Content() {
         NourishTheme {
@@ -248,34 +253,19 @@ class EntryDetailScreen(
                                 signalRatings = signalRatings,
                                 tags = tags,
                                 onEditBreakfast = {
-                                    navigateTo(
-                                        screenFactory = { TextEditorScreen(it, TextEditorRequest("breakfast", breakfast)) },
-                                        resultCallback = { viewModel.setBreakfast(it) },
-                                    )
+                                    edit("breakfast", breakfast, viewModel::setBreakfast)
                                 },
                                 onEditLunch = {
-                                    navigateTo(
-                                        screenFactory = { TextEditorScreen(it, TextEditorRequest("lunch", lunch)) },
-                                        resultCallback = { viewModel.setLunch(it) },
-                                    )
+                                    edit("lunch", lunch, viewModel::setLunch)
                                 },
                                 onEditDinner = {
-                                    navigateTo(
-                                        screenFactory = { TextEditorScreen(it, TextEditorRequest("dinner", dinner)) },
-                                        resultCallback = { viewModel.setDinner(it) },
-                                    )
+                                    edit("dinner", dinner, viewModel::setDinner)
                                 },
                                 onEditSnacks = {
-                                    navigateTo(
-                                        screenFactory = { TextEditorScreen(it, TextEditorRequest("snacks", snacks)) },
-                                        resultCallback = { viewModel.setSnacks(it) },
-                                    )
+                                    edit("snacks", snacks, viewModel::setSnacks)
                                 },
                                 onEditNote = {
-                                    navigateTo(
-                                        screenFactory = { TextEditorScreen(it, TextEditorRequest("notes", note)) },
-                                        resultCallback = { viewModel.setNote(it) },
-                                    )
+                                    edit("notes", note, viewModel::setNote)
                                 },
                                 onToggleSignal = { id, rating -> viewModel.toggleSignal(id, rating) },
                                 onEditContext = {
