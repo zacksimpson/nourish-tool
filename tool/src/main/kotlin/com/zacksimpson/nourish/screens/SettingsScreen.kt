@@ -173,7 +173,7 @@ private fun AttributionFooter(onClick: () -> Unit) {
     ) {
         Text(
             text = buildAnnotatedString {
-                append("Food data provided by ")
+                append("Food data provided by\n")
                 withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                     append("Open Food Facts")
                 }
@@ -213,8 +213,7 @@ private fun AttributionContent(onBack: () -> Unit) {
             Text(
                 text = "Open Food Facts is an open database of food products\n\n" +
                     "Scan the QR code or visit:\n" +
-                    "https://world.openfoodfacts.org to learn more.\n\n" +
-                    "Nutrition lookup sends your searches to Open Food Facts.",
+                    "https://world.openfoodfacts.org to learn more.",
                 style = compactFineStyle(),
                 color = LightThemeTokens.colors.content,
                 textAlign = TextAlign.Center,

@@ -3,14 +3,14 @@ package com.zacksimpson.nourish.data
 data class Tag(val id: String, val label: String)
 
 val POSITIVE_TAGS = listOf(
-    Tag("stayed-hydrated", "Stayed Hydrated"),
-    Tag("ate-on-time", "Ate On Time"),
-    Tag("slept-well", "Slept Well"),
+    Tag("stayed-hydrated", "Stayed hydrated"),
+    Tag("ate-on-time", "Ate on time"),
+    Tag("slept-well", "Slept well"),
     Tag("exercised", "Exercised"),
     Tag("peaceful", "Peaceful"),
-    Tag("low-stress", "Low Stress"),
-    Tag("well-rested", "Well Rested"),
-    Tag("good-energy", "Good Energy"),
+    Tag("low-stress", "Low stress"),
+    Tag("well-rested", "Well rested"),
+    Tag("good-energy", "Good energy"),
 )
 
 val CONTEXT_TAGS = listOf(
@@ -20,16 +20,16 @@ val CONTEXT_TAGS = listOf(
     Tag("restless", "Restless"),
     Tag("stressed", "Stressed"),
     Tag("anxious", "Anxious"),
-    Tag("low-mood", "Low Mood"),
+    Tag("low-mood", "Low mood"),
     Tag("overwhelmed", "Overwhelmed"),
-    Tag("social-eating", "Social Eating"),
+    Tag("social-eating", "Social eating"),
     Tag("traveling", "Traveling"),
-    Tag("busy-day", "Busy Day"),
-    Tag("worked-late", "Worked Late"),
-    Tag("ate-out", "Ate Out"),
-    Tag("skipped-meal", "Skipped a Meal"),
-    Tag("ate-fast", "Ate Fast"),
-    Tag("late-night-eating", "Late Night Eating"),
+    Tag("busy-day", "Busy day"),
+    Tag("worked-late", "Worked late"),
+    Tag("ate-out", "Ate out"),
+    Tag("skipped-meal", "Skipped a meal"),
+    Tag("ate-fast", "Ate fast"),
+    Tag("late-night-eating", "Late night eating"),
 )
 
 val ALL_TAGS = POSITIVE_TAGS + CONTEXT_TAGS
