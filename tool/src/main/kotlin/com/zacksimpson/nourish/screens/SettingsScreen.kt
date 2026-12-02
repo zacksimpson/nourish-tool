@@ -214,8 +214,7 @@ private fun AttributionContent(onBack: () -> Unit) {
                 text = "Open Food Facts is an open database of food products\n\n" +
                     "Scan the QR code or visit:\n" +
                     "https://world.openfoodfacts.org to learn more.\n\n" +
-                    "Nutrition lookup sends your searches to Open Food Facts. " +
-                    "Your logs stay on this phone.",
+                    "Nutrition lookup sends your searches to Open Food Facts.",
                 style = compactFineStyle(),
                 color = LightThemeTokens.colors.content,
                 textAlign = TextAlign.Center,
