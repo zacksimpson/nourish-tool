@@ -51,7 +51,7 @@ class ContextPickerScreen(
             ) {
                 LightTopBar(
                     leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(selected.toList()) }),
-                    center = LightTopBarCenter.Text("context tags"),
+                    center = LightTopBarCenter.Text("Context Tags"),
                     modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
                 )
                 LightScrollView(
