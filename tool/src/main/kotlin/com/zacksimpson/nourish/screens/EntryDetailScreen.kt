@@ -303,21 +303,21 @@ private fun EmptyEntryState() {
 @Composable
 private fun EntryReadOnlyView(entry: Entry) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 0.75f.gridUnitsAsDp())) {
-        ReadOnlyField("breakfast", entry.breakfast.ifBlank { "none" })
-        ReadOnlyField("lunch", entry.lunch.ifBlank { "none" })
-        ReadOnlyField("dinner", entry.dinner.ifBlank { "none" })
-        ReadOnlyField("snacks", entry.snacks.ifBlank { "none" })
+        ReadOnlyField("Breakfast", entry.breakfast.ifBlank { "none" })
+        ReadOnlyField("Lunch", entry.lunch.ifBlank { "none" })
+        ReadOnlyField("Dinner", entry.dinner.ifBlank { "none" })
+        ReadOnlyField("Snacks", entry.snacks.ifBlank { "none" })
 
         SIGNAL_OPTIONS.filter { entry.signals.containsKey(it.id) }.forEach { signal ->
-            ReadOnlyField(signal.label, ratingLabel(entry.signals.getValue(signal.id)))
+            ReadOnlyField(signal.label.replaceFirstChar { it.uppercase() }, ratingLabel(entry.signals.getValue(signal.id)))
         }
 
         if (entry.tags.isNotEmpty()) {
-            ReadOnlyField("context", entry.tags.joinToString(", ") { getTagLabel(it) })
+            ReadOnlyField("Context", entry.tags.joinToString(", ") { getTagLabel(it) })
         }
 
         if (entry.note.isNotEmpty()) {
-            ReadOnlyField("notes", entry.note)
+            ReadOnlyField("Notes", entry.note)
         }
 
         Spacer(modifier = Modifier.height(2.5f.gridUnitsAsDp()))

@@ -62,10 +62,10 @@ fun EntryForm(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(top = FORM_TOP_PADDING.gridUnitsAsDp())) {
-        UnderlinedField(label = "breakfast:", value = breakfast, placeholder = "Add breakfast", onClick = onEditBreakfast)
-        UnderlinedField(label = "lunch:", value = lunch, placeholder = "Add lunch", onClick = onEditLunch)
-        UnderlinedField(label = "dinner:", value = dinner, placeholder = "Add dinner", onClick = onEditDinner)
-        UnderlinedField(label = "snacks:", value = snacks, placeholder = "Add snacks", onClick = onEditSnacks)
+        UnderlinedField(label = "Breakfast:", value = breakfast, placeholder = "Add breakfast", onClick = onEditBreakfast)
+        UnderlinedField(label = "Lunch:", value = lunch, placeholder = "Add lunch", onClick = onEditLunch)
+        UnderlinedField(label = "Dinner:", value = dinner, placeholder = "Add dinner", onClick = onEditDinner)
+        UnderlinedField(label = "Snacks:", value = snacks, placeholder = "Add snacks", onClick = onEditSnacks)
 
         enabledSignals.forEach { signalId ->
             val label = SIGNAL_OPTIONS.firstOrNull { it.id == signalId }?.label ?: signalId
@@ -77,13 +77,13 @@ fun EntryForm(
         }
 
         UnderlinedField(
-            label = "context:",
+            label = "Context:",
             value = tags.joinToString(", ") { getTagLabel(it) },
             placeholder = "Add context tags",
             onClick = onEditContext,
         )
 
-        UnderlinedField(label = "notes:", value = note, placeholder = "Add notes", onClick = onEditNote)
+        UnderlinedField(label = "Notes:", value = note, placeholder = "Add notes", onClick = onEditNote)
 
         Spacer(modifier = Modifier.height(BOTTOM_PAD.gridUnitsAsDp()))
     }
@@ -99,7 +99,7 @@ private fun SignalRow(label: String, current: SignalRating?, onSelect: (SignalRa
                 vertical = FIELD_VERTICAL_PADDING.gridUnitsAsDp(),
             ),
     ) {
-        LightText(text = "$label:", variant = LightTextVariant.Detail)
+        LightText(text = "${label.replaceFirstChar { it.uppercase() }}:", variant = LightTextVariant.Detail)
         Spacer(modifier = Modifier.height(SIGNAL_LABEL_GAP.gridUnitsAsDp()))
         Row(horizontalArrangement = Arrangement.spacedBy(SIGNAL_OPTION_GAP.gridUnitsAsDp())) {
             RATING_ORDER.forEach { rating ->
