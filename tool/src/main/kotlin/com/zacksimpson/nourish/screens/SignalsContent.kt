@@ -21,6 +21,7 @@ import com.thelightphone.sdk.ui.LightTopBarCenter
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.nourish.data.SIGNAL_OPTIONS
+import com.zacksimpson.nourish.data.toTitleCase
 
 private const val MAX_SIGNALS = 3
 
@@ -58,7 +59,7 @@ fun SignalsContent(
                         size = 1.8f,
                         modifier = Modifier.padding(end = 1f.gridUnitsAsDp()),
                     )
-                    LightText(text = signal.label, variant = LightTextVariant.Heading)
+                    LightText(text = toTitleCase(signal.label), variant = LightTextVariant.Heading)
                 }
             }
         }

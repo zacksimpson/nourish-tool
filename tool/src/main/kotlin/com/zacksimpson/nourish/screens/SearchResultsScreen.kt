@@ -1,6 +1,7 @@
 package com.zacksimpson.nourish.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,7 @@ import com.zacksimpson.nourish.data.FoodResult
 import com.zacksimpson.nourish.data.OffApi
 import com.zacksimpson.nourish.data.toTitleCase
 import com.zacksimpson.nourish.ui.NourishTheme
+import com.zacksimpson.nourish.ui.StateMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -71,63 +73,66 @@ class SearchResultsScreen(sealedActivity: SealedLightActivity, private val query
         NourishTheme {
             val status by viewModel.status.collectAsState()
 
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(LightThemeTokens.colors.background),
             ) {
-                LightTopBar(
-                    leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
-                    center = LightTopBarCenter.Text(query),
-                    modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
-                )
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    LightTopBar(
+                        leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = { goBack(Unit) }),
+                        center = LightTopBarCenter.Text(query),
+                        modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
+                    )
 
-                when (val s = status) {
+                    when (val s = status) {
+                        is SearchStatus.Success -> LightScrollView(modifier = Modifier.fillMaxSize()) {
+                            s.results.forEach { food ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .lightClickable(
+                                            onClick = {
+                                                navigateTo(
+                                                    screenFactory = {
+                                                        FoodDetailScreen(
+                                                            it,
+                                                            food.code,
+                                                            food.productName.orEmpty(),
+                                                            food.brandLine,
+                                                        )
+                                                    },
+                                                )
+                                            },
+                                        )
+                                        .padding(horizontal = 1.4f.gridUnitsAsDp(), vertical = 1f.gridUnitsAsDp()),
+                                ) {
+                                    LightText(text = toTitleCase(food.productName.orEmpty()), variant = LightTextVariant.Subheading)
+                                    if (food.brandLine.isNotEmpty()) {
+                                        LightText(
+                                            text = toTitleCase(food.brandLine),
+                                            variant = LightTextVariant.Paragraph,
+                                            modifier = Modifier.padding(top = 0.2f.gridUnitsAsDp()),
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(2.5f.gridUnitsAsDp()))
+                        }
+                        else -> Unit
+                    }
+                }
+
+                // drawn over the whole screen so the top bar doesn't push it down
+                when (status) {
                     SearchStatus.Loading -> StateMessage("searching...")
                     SearchStatus.Error -> StateMessage("couldn't reach open food facts. check your connection and try again.")
                     SearchStatus.Empty -> StateMessage("no results")
-                    is SearchStatus.Success -> LightScrollView(modifier = Modifier.fillMaxSize()) {
-                        s.results.forEach { food ->
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .lightClickable(
-                                        onClick = {
-                                            navigateTo(
-                                                screenFactory = {
-                                                    FoodDetailScreen(
-                                                        it,
-                                                        food.code,
-                                                        food.productName.orEmpty(),
-                                                        food.brandLine,
-                                                    )
-                                                },
-                                            )
-                                        },
-                                    )
-                                    .padding(horizontal = 1.4f.gridUnitsAsDp(), vertical = 1f.gridUnitsAsDp()),
-                            ) {
-                                LightText(text = toTitleCase(food.productName.orEmpty()), variant = LightTextVariant.Paragraph)
-                                if (food.brandLine.isNotEmpty()) {
-                                    LightText(
-                                        text = toTitleCase(food.brandLine),
-                                        variant = LightTextVariant.Detail,
-                                        modifier = Modifier.padding(top = 0.2f.gridUnitsAsDp()),
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(2.5f.gridUnitsAsDp()))
-                    }
+                    is SearchStatus.Success -> Unit
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StateMessage(text: String) {
-    Column(modifier = Modifier.padding(start = 1.4f.gridUnitsAsDp(), top = 2f.gridUnitsAsDp())) {
-        LightText(text = text, variant = LightTextVariant.Paragraph)
     }
 }

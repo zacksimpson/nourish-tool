@@ -1,16 +1,23 @@
 package com.zacksimpson.nourish.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
+import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.designVerticalPxToDp
+import com.thelightphone.sdk.ui.designVerticalPxToSp
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.nourish.data.SIGNAL_OPTIONS
@@ -31,6 +38,8 @@ private const val SIGNAL_LABEL_GAP = 0.65f
 private const val SIGNAL_OPTION_GAP = 1.5f
 private const val FIELD_HORIZONTAL_PADDING = 1.75f
 private const val FIELD_VERTICAL_PADDING = 0.8f
+private const val RATING_UNDERLINE_PX = 4f
+private const val RATING_UNDERLINE_GAP = 0.1f
 
 /** meal entry form, shared by the log tab and entry edit mode. */
 @Composable
@@ -94,12 +103,28 @@ private fun SignalRow(label: String, current: SignalRating?, onSelect: (SignalRa
         Spacer(modifier = Modifier.height(SIGNAL_LABEL_GAP.gridUnitsAsDp()))
         Row(horizontalArrangement = Arrangement.spacedBy(SIGNAL_OPTION_GAP.gridUnitsAsDp())) {
             RATING_ORDER.forEach { rating ->
-                LightText(
-                    text = ratingLabel(rating),
-                    variant = LightTextVariant.Paragraph,
-                    underline = current == rating,
-                    modifier = Modifier.lightClickable(onClick = { onSelect(rating) }),
-                )
+                // the bar is always laid out so selecting doesn't shift anything
+                Column(
+                    modifier = Modifier
+                        .width(IntrinsicSize.Max)
+                        .lightClickable(onClick = { onSelect(rating) }),
+                ) {
+                    // tight line height keeps the bar close under the letters
+                    LightText(
+                        text = ratingLabel(rating),
+                        variant = LightTextVariant.Paragraph,
+                        lineHeight = (LightThemeTokens.typography.paragraph.fontSize.value * 1.15f).designVerticalPxToSp(),
+                    )
+                    Spacer(modifier = Modifier.height(RATING_UNDERLINE_GAP.gridUnitsAsDp()))
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(RATING_UNDERLINE_PX.designVerticalPxToDp())
+                            .background(
+                                if (current == rating) LightThemeTokens.colors.content else Color.Transparent,
+                            ),
+                    )
+                }
             }
         }
     }

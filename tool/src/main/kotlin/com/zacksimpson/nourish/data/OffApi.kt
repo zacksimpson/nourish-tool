@@ -26,6 +26,9 @@ private const val DETAIL_FIELDS = "product_name,brands,nutriments,serving_size,s
 private const val USER_AGENT = "Nourish/2.0.0 (zacksimpson24@gmail.com)"
 private val RETRY_DELAYS_MS = listOf(500L, 1000L, 1500L)
 
+// some brands come back tagged with a language, like "xx:"
+private val LANGUAGE_PREFIX = Regex("^[a-z]{2,3}:", RegexOption.IGNORE_CASE)
+
 @Serializable
 data class FoodResult(
     val code: String,
@@ -33,7 +36,10 @@ data class FoodResult(
     val brands: List<String>? = null,
 ) {
     val brandLine: String
-        get() = brands.orEmpty().map { it.trim() }.filter { it.isNotEmpty() }.joinToString(", ")
+        get() = brands.orEmpty()
+            .map { it.trim().replace(LANGUAGE_PREFIX, "").trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(", ")
 }
 
 @Serializable

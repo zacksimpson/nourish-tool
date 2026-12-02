@@ -140,24 +140,25 @@ private fun SettingsHomeContent(
         )
 
         LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            SettingsRow(label = "Nutrition Focus", onClick = onOpenSignals)
+            SettingsRow(label = "Nutrition Focus", description = "Choose up to three", onClick = onOpenSignals)
         }
 
         AttributionFooter(onClick = onOpenAttribution)
     }
 }
 
-/** a label row that opens another page. */
+/** a label row that opens another page, with a small line under it. */
 @Composable
-private fun SettingsRow(label: String, onClick: () -> Unit) {
-    LightText(
-        text = label,
-        variant = LightTextVariant.Heading,
+private fun SettingsRow(label: String, description: String, onClick: () -> Unit) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .lightClickable(onClick = onClick)
             .padding(start = 1.5f.gridUnitsAsDp(), top = 1f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
-    )
+    ) {
+        LightText(text = label, variant = LightTextVariant.Heading)
+        LightText(text = description, variant = LightTextVariant.Detail)
+    }
 }
 
 @Composable
