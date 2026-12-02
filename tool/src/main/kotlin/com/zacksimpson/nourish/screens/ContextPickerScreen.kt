@@ -1,6 +1,7 @@
 package com.zacksimpson.nourish.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,6 @@ import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
-import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.LightTopBar
@@ -27,6 +27,7 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.nourish.data.ALL_TAGS
 import com.zacksimpson.nourish.ui.NourishTheme
+import com.zacksimpson.nourish.ui.UnderlinedText
 
 private const val LIST_HORIZONTAL_PADDING = 1.4f
 private const val LIST_TOP_PADDING = 0.25f
@@ -59,10 +60,8 @@ class ContextPickerScreen(
                 ) {
                     Spacer(modifier = Modifier.height(LIST_TOP_PADDING.gridUnitsAsDp()))
                     ALL_TAGS.forEach { tag ->
-                        LightText(
-                            text = tag.label,
-                            variant = LightTextVariant.Subheading,
-                            underline = tag.id in selected,
+                        // the whole row stays tappable, only the word gets the bar
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .lightClickable(onClick = {
@@ -72,7 +71,13 @@ class ContextPickerScreen(
                                     horizontal = LIST_HORIZONTAL_PADDING.gridUnitsAsDp(),
                                     vertical = TAG_ROW_VERTICAL_PADDING.gridUnitsAsDp(),
                                 ),
-                        )
+                        ) {
+                            UnderlinedText(
+                                text = tag.label,
+                                variant = LightTextVariant.Subheading,
+                                underlined = tag.id in selected,
+                            )
+                        }
                     }
                     Spacer(modifier = Modifier.height(BOTTOM_PAD.gridUnitsAsDp()))
                 }

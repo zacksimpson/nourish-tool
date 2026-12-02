@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,9 +28,14 @@ import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.designVerticalPxToSp
 import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.nourish.ui.NourishTheme
+
+private const val NUMBER_SIZE_PX = 180f
+private const val NUMBER_WIDTH = 11f
+private const val OPTICAL_LIFT = 1f
 
 /** picks how many servings were eaten. back keeps the old count. */
 class ServingCounterScreen(
@@ -41,24 +48,37 @@ class ServingCounterScreen(
         NourishTheme {
             var count by remember { mutableIntStateOf(initialCount) }
 
-            Column(
+            val numberStyle = LightThemeTokens.typography.title
+            val numberSize = NUMBER_SIZE_PX.designVerticalPxToSp()
+
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(LightThemeTokens.colors.background),
+                contentAlignment = Alignment.Center,
             ) {
-                LightText(
-                    text = "Servings",
-                    variant = LightTextVariant.Subheading,
-                    align = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 3.75f.gridUnitsAsDp(), bottom = 1.25f.gridUnitsAsDp()),
-                )
+                Column(modifier = Modifier.fillMaxSize()) {
+                    LightText(
+                        text = "Servings",
+                        variant = LightTextVariant.Subheading,
+                        align = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 3.75f.gridUnitsAsDp(), bottom = 1.25f.gridUnitsAsDp()),
+                    )
 
+                    Box(modifier = Modifier.weight(1f))
+
+                    LightBottomBar(
+                        items = listOf(
+                            LightBarButton.Text(text = "SAVE", onClick = { goBack(count) }),
+                        ),
+                    )
+                }
+
+                // drawn over the whole screen, nudged up so it looks centered
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 0.65f.gridUnitsAsDp()),
+                    modifier = Modifier.fillMaxWidth().offset(y = -OPTICAL_LIFT.gridUnitsAsDp()),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -69,11 +89,12 @@ class ServingCounterScreen(
                             .lightClickable(onClick = { count = maxOf(1, count - 1) })
                             .padding(horizontal = 2f.gridUnitsAsDp(), vertical = 1f.gridUnitsAsDp()),
                     )
-                    LightText(
+                    Text(
                         text = count.toString(),
-                        variant = LightTextVariant.Title,
-                        align = TextAlign.Center,
-                        modifier = Modifier.width(7.5f.gridUnitsAsDp()),
+                        style = numberStyle.copy(fontSize = numberSize, lineHeight = numberSize),
+                        color = LightThemeTokens.colors.content,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.width(NUMBER_WIDTH.gridUnitsAsDp()),
                     )
                     LightIcon(
                         icon = LightIcons.UP,
@@ -83,14 +104,6 @@ class ServingCounterScreen(
                             .padding(horizontal = 2f.gridUnitsAsDp(), vertical = 1f.gridUnitsAsDp()),
                     )
                 }
-
-                Box(modifier = Modifier.weight(1f))
-
-                LightBottomBar(
-                    items = listOf(
-                        LightBarButton.Text(text = "SAVE", onClick = { goBack(count) }),
-                    ),
-                )
             }
         }
     }
