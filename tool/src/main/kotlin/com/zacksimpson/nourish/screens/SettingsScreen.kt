@@ -29,6 +29,7 @@ import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightScrollView
 import com.thelightphone.sdk.ui.LightText
@@ -54,6 +55,7 @@ private const val MAX_SIGNALS = 3
 sealed interface SettingsMode {
     data object Home : SettingsMode
     data object Signals : SettingsMode
+    data object Export : SettingsMode
     data object Attribution : SettingsMode
 }
 
@@ -65,6 +67,10 @@ class SettingsViewModel(
 
     fun openSignals() {
         mode.value = SettingsMode.Signals
+    }
+
+    fun openExport() {
+        mode.value = SettingsMode.Export
     }
 
     fun openAttribution() {
@@ -101,8 +107,11 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                 SettingsMode.Home -> SettingsHomeContent(
                     onBack = { goBack(Unit) },
                     onOpenSignals = { viewModel.openSignals() },
+                    onOpenExport = { viewModel.openExport() },
                     onOpenAttribution = { viewModel.openAttribution() },
                 )
+
+                SettingsMode.Export -> ExportContent(onDone = { viewModel.backToHome() })
 
                 SettingsMode.Attribution -> AttributionContent(onBack = { viewModel.backToHome() })
 
@@ -126,6 +135,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
 private fun SettingsHomeContent(
     onBack: () -> Unit,
     onOpenSignals: () -> Unit,
+    onOpenExport: () -> Unit,
     onOpenAttribution: () -> Unit,
 ) {
     Column(
@@ -141,6 +151,7 @@ private fun SettingsHomeContent(
 
         LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
             SettingsRow(label = "Nutrition Focus", description = "Choose up to three", onClick = onOpenSignals)
+            SettingsRow(label = "Export Logs", onClick = onOpenExport)
         }
 
         AttributionFooter(onClick = onOpenAttribution)
@@ -149,7 +160,7 @@ private fun SettingsHomeContent(
 
 /** a label row that opens another page, with a small line under it. */
 @Composable
-private fun SettingsRow(label: String, description: String, onClick: () -> Unit) {
+private fun SettingsRow(label: String, onClick: () -> Unit, description: String? = null) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -157,8 +168,44 @@ private fun SettingsRow(label: String, description: String, onClick: () -> Unit)
             .padding(start = 1.5f.gridUnitsAsDp(), top = 1f.gridUnitsAsDp(), bottom = 1f.gridUnitsAsDp()),
     ) {
         LightText(text = label, variant = LightTextVariant.Heading)
-        LightText(text = description, variant = LightTextVariant.Detail)
+        if (description != null) LightText(text = description, variant = LightTextVariant.Detail)
     }
+}
+
+@Composable
+private fun ExportContent(onDone: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LightThemeTokens.colors.background),
+    ) {
+        LightTopBar(
+            center = LightTopBarCenter.Text("Export Logs"),
+            modifier = Modifier.padding(bottom = 0.5f.gridUnitsAsDp()),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 1.5f.gridUnitsAsDp()),
+        ) {
+            ExportParagraph("You can download your whole food log as a CSV file that opens in any spreadsheet.")
+            ExportParagraph("On your computer, open the Light Phone Tool Manager and choose Nourish.")
+            ExportParagraph("Then tap Export food log. Your phone and computer need to be on the same Wi-Fi network.", bottomPadding = 0f)
+        }
+        LightBottomBar(
+            items = listOf(LightBarButton.Text(text = "UNDERSTOOD", onClick = onDone)),
+        )
+    }
+}
+
+@Composable
+private fun ExportParagraph(text: String, bottomPadding: Float = 1f) {
+    LightText(
+        text = text,
+        variant = LightTextVariant.Paragraph,
+        modifier = Modifier.padding(bottom = bottomPadding.gridUnitsAsDp()),
+    )
 }
 
 @Composable

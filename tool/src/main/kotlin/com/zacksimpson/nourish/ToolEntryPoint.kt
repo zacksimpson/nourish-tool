@@ -3,6 +3,9 @@ package com.zacksimpson.nourish
 import com.thelightphone.sdk.EntryPoint
 import com.thelightphone.sdk.LightEntryPoint
 import com.thelightphone.sdk.shared.LightServerData
+import com.thelightphone.toolmanager.ClientLeafNode
+import com.thelightphone.toolmanager.ClientToolManifest
+import com.thelightphone.toolmanager.JobSpec
 import kotlinx.coroutines.flow.StateFlow
 
 /** no server features, so push handling stays the default. */
@@ -11,4 +14,18 @@ object ToolEntryPoint : LightEntryPoint {
     override suspend fun onToolCreate(serverData: StateFlow<LightServerData?>) {
         // nothing to do, the tool works offline
     }
+
+    override fun getToolManagerManifest(): ClientToolManifest = ClientToolManifest(
+        title = "Nourish",
+        roots = listOf(
+            ClientLeafNode(
+                JobSpec(
+                    "Export food log",
+                    EXPORT_JOB_KEY,
+                    headerText = "Download every daily entry as a CSV file.",
+                    buttonText = "Export",
+                ),
+            ),
+        ),
+    )
 }
