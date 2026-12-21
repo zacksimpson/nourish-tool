@@ -190,9 +190,16 @@ private fun ExportContent(onDone: () -> Unit) {
                 .padding(horizontal = 1.5f.gridUnitsAsDp()),
         ) {
             ExportParagraph("You can export all your nutrition logs as a CSV file that opens in any spreadsheet.")
-            ExportParagraph("On your computer, sign in at dashboard.thelightphone.com, choose your phone, and plug it in with a USB cable.")
+            LightText(text = "On your computer, sign in at", variant = LightTextVariant.Paragraph)
+            LightText(
+                text = "dashboard.thelightphone.com",
+                variant = LightTextVariant.Paragraph,
+                underline = true,
+                modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
+            )
+            ExportParagraph("Then choose your phone and plug it in with a USB cable.")
             ExportParagraph(
-                "Then under Toolbox, open Nourish and choose Export nutrition logs.",
+                "Under Toolbox, open Nourish and choose Export nutrition logs.",
                 bottomPadding = 0f,
             )
         }
