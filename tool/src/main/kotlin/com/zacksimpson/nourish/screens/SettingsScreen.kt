@@ -189,9 +189,12 @@ private fun ExportContent(onDone: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 1.5f.gridUnitsAsDp()),
         ) {
-            ExportParagraph("You can download your whole food log as a CSV file that opens in any spreadsheet.")
-            ExportParagraph("On your computer, open the Light Phone Tool Manager and choose Nourish.")
-            ExportParagraph("Then tap Export food log. Your phone and computer need to be on the same Wi-Fi network.", bottomPadding = 0f)
+            ExportParagraph("You can export all your nutrition logs as a CSV file that opens in any spreadsheet.")
+            ExportParagraph("On your computer, sign in at dashboard.thelightphone.com, choose your phone, and plug it in with a USB cable.")
+            ExportParagraph(
+                "Then under Toolbox, open Nourish and choose Export nutrition logs.",
+                bottomPadding = 0f,
+            )
         }
         LightBottomBar(
             items = listOf(LightBarButton.Text(text = "UNDERSTOOD", onClick = onDone)),

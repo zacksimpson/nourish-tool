@@ -20,9 +20,9 @@ object ToolEntryPoint : LightEntryPoint {
         roots = listOf(
             ClientLeafNode(
                 JobSpec(
-                    "Export food log",
+                    "Export nutrition logs",
                     EXPORT_JOB_KEY,
-                    headerText = "Download every daily entry as a CSV file.",
+                    headerText = "Export every daily entry as a CSV file.",
                     buttonText = "Export",
                 ),
             ),
