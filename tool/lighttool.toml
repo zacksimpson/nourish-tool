@@ -1,8 +1,10 @@
 [tool]
 id = "com.zacksimpson.nourish"
 label = "Nourish"
-versionCode = 2
-versionName = "2.0.0"
+versionCode = 3
+versionName = "2.1.0"
 # internet for open food facts lookups
 permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"]
+# lets the tool manager on a computer find the export
+capabilities = ["tool-manager-provider"]
 serverPackage = "com.lightos"

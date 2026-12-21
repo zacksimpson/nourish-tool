@@ -11,6 +11,7 @@ Nourish is not a calorie tracker. It's a lightweight daily log for people who wa
 * Context tags for what affected your day (stress, sleep, travel, etc.)
 * An optional free-text note per entry
 * A calendar of past entries to see your own patterns
+* Export your whole log as a CSV file from the Light Phone Dashboard over USB
 * Nutrition lookup: search for a food and see its nutrition facts by serving size
 
 ## Privacy
