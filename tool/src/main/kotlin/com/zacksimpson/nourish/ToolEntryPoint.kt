@@ -1,6 +1,7 @@
 package com.zacksimpson.nourish
 
 import com.thelightphone.sdk.EntryPoint
+import com.thelightphone.sdk.LightAlert
 import com.thelightphone.sdk.LightEntryPoint
 import com.thelightphone.sdk.shared.LightServerData
 import com.thelightphone.toolmanager.ClientLeafNode
@@ -13,6 +14,12 @@ import kotlinx.coroutines.flow.StateFlow
 object ToolEntryPoint : LightEntryPoint {
     override suspend fun onToolCreate(serverData: StateFlow<LightServerData?>) {
         // nothing to do, the tool works offline
+    }
+
+    override suspend fun onAlert(alert: LightAlert): Boolean {
+        // LightOS opens the tool for it, and the main screen clears it once it shows
+        ReminderInbox.pending.value = alert
+        return true
     }
 
     override fun getToolManagerManifest(): ClientToolManifest = ClientToolManifest(

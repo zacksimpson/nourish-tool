@@ -1,5 +1,6 @@
 package com.zacksimpson.nourish.screens
 
+import android.Manifest
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.rememberPermissionRequestLauncher
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightBottomBar
 import com.thelightphone.sdk.ui.LightIcons
@@ -42,11 +47,18 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import com.zacksimpson.nourish.DataState
 import com.zacksimpson.nourish.R
+import com.zacksimpson.nourish.ReminderSync
 import com.zacksimpson.nourish.data.AppDataStore
 import com.zacksimpson.nourish.data.NourishRepository
+import com.zacksimpson.nourish.data.ReminderPrefs
+import com.zacksimpson.nourish.data.ReminderSettings
+import com.zacksimpson.nourish.data.formatTime
 import com.zacksimpson.nourish.ui.NourishTheme
+import com.zacksimpson.nourish.ui.ToggleRow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 private const val MAX_SIGNALS = 3
@@ -55,6 +67,7 @@ private const val MAX_SIGNALS = 3
 sealed interface SettingsMode {
     data object Home : SettingsMode
     data object Signals : SettingsMode
+    data object Reminder : SettingsMode
     data object Export : SettingsMode
     data object Attribution : SettingsMode
 }
@@ -62,11 +75,31 @@ sealed interface SettingsMode {
 class SettingsViewModel(
     private val nourishRepo: NourishRepository,
     val nourishState: StateFlow<DataState>,
+    private val reminderPrefs: ReminderPrefs,
 ) : LightViewModel<Unit>() {
     val mode = MutableStateFlow<SettingsMode>(SettingsMode.Home)
+    val reminder = reminderPrefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, ReminderSettings())
 
     fun openSignals() {
         mode.value = SettingsMode.Signals
+    }
+
+    fun openReminder() {
+        mode.value = SettingsMode.Reminder
+    }
+
+    fun setReminderEnabled(value: Boolean) {
+        viewModelScope.launch {
+            reminderPrefs.setEnabled(value)
+            ReminderSync.requestNow()
+        }
+    }
+
+    fun setReminderTime(value: String) {
+        viewModelScope.launch {
+            reminderPrefs.setTime(value)
+            ReminderSync.requestNow()
+        }
     }
 
     fun openExport() {
@@ -98,18 +131,52 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
     override fun createViewModel() = SettingsViewModel(
         AppDataStore.nourishRepository(lightContext.dataStore),
         AppDataStore.nourishState(lightContext.dataStore),
+        ReminderPrefs(lightContext.dataStore),
     )
+
+    // bumped on every return so the permission is checked again after it's granted
+    private var resumeCount by mutableIntStateOf(0)
+
+    override fun willShow() {
+        super.willShow()
+        resumeCount++
+        ReminderSync.requestNow()
+    }
 
     @Composable
     override fun Content() {
         NourishTheme {
             when (viewModel.mode.collectAsState().value) {
                 SettingsMode.Home -> SettingsHomeContent(
+                    reminder = viewModel.reminder.collectAsState().value,
                     onBack = { goBack(Unit) },
                     onOpenSignals = { viewModel.openSignals() },
+                    onOpenReminder = { viewModel.openReminder() },
                     onOpenExport = { viewModel.openExport() },
                     onOpenAttribution = { viewModel.openAttribution() },
                 )
+
+                SettingsMode.Reminder -> {
+                    val reminder by viewModel.reminder.collectAsState()
+                    val askToPost = rememberPermissionRequestLauncher(Manifest.permission.POST_NOTIFICATIONS)
+                    val canPost = remember(resumeCount) { lightContext.notifications.canPostNotifications() }
+                    ReminderContent(
+                        reminder = reminder,
+                        canPost = canPost,
+                        onBack = { viewModel.backToHome() },
+                        onToggle = { on ->
+                            viewModel.setReminderEnabled(on)
+                            if (on && !canPost) askToPost?.launch()
+                        },
+                        onAllow = { askToPost?.launch() },
+                        onPickTime = {
+                            navigateTo(
+                                screenFactory = { TimePickerScreen(it, reminder.time) },
+                                resultCallback = { time -> time?.let { viewModel.setReminderTime(it) } },
+                            )
+                        },
+                    )
+                }
 
                 SettingsMode.Export -> ExportContent(onDone = { viewModel.backToHome() })
 
@@ -133,8 +200,10 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
 
 @Composable
 private fun SettingsHomeContent(
+    reminder: ReminderSettings,
     onBack: () -> Unit,
     onOpenSignals: () -> Unit,
+    onOpenReminder: () -> Unit,
     onOpenExport: () -> Unit,
     onOpenAttribution: () -> Unit,
 ) {
@@ -151,6 +220,11 @@ private fun SettingsHomeContent(
 
         LightScrollView(modifier = Modifier.weight(1f).fillMaxWidth()) {
             SettingsRow(label = "Nutrition Focus", description = "Choose up to three", onClick = onOpenSignals)
+            SettingsRow(
+                label = "Daily Reminder",
+                description = if (reminder.enabled) formatTime(reminder.time) else "Off",
+                onClick = onOpenReminder,
+            )
             SettingsRow(label = "Export Logs", onClick = onOpenExport)
         }
 
@@ -169,6 +243,37 @@ private fun SettingsRow(label: String, onClick: () -> Unit, description: String?
     ) {
         LightText(text = label, variant = LightTextVariant.Heading)
         if (description != null) LightText(text = description, variant = LightTextVariant.Detail)
+    }
+}
+
+@Composable
+private fun ReminderContent(
+    reminder: ReminderSettings,
+    canPost: Boolean,
+    onBack: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+    onAllow: () -> Unit,
+    onPickTime: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LightThemeTokens.colors.background),
+    ) {
+        LightTopBar(
+            leftButton = LightBarButton.LightIcon(LightIcons.BACK, onClick = onBack),
+            center = LightTopBarCenter.Text("Daily Reminder"),
+            modifier = Modifier.padding(bottom = 1f.gridUnitsAsDp()),
+        )
+
+        ToggleRow(label = "Remind me to log", value = reminder.enabled, onValueChange = onToggle)
+
+        if (reminder.enabled) {
+            if (!canPost) {
+                SettingsRow(label = "Allow notifications", description = "Not allowed yet", onClick = onAllow)
+            }
+            SettingsRow(label = formatTime(reminder.time), description = "Reminder time", onClick = onPickTime)
+        }
     }
 }
 

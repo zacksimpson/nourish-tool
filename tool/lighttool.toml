@@ -5,6 +5,7 @@ versionCode = 3
 versionName = "2.1.0"
 # internet for open food facts lookups
 permissions = ["android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"]
-# lets the tool manager on a computer find the export
-capabilities = ["tool-manager-provider"]
+# tool-manager-provider lets the tool manager on a computer find the export.
+# alerts is for the optional daily reminder (exact alarms, notifications, boot restore).
+capabilities = ["tool-manager-provider", "alerts"]
 serverPackage = "com.lightos"

@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
+import com.thelightphone.sdk.LightWork
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.textentry.LightTextEditResult
 import com.thelightphone.sdk.ui.LightBarButton
@@ -36,6 +37,7 @@ import com.zacksimpson.nourish.screens.SettingsScreen
 import com.zacksimpson.nourish.ui.NourishTheme
 import com.zacksimpson.nourish.ui.ToastScreen
 import java.time.YearMonth
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -136,6 +138,7 @@ class MainViewModel(
         viewModelScope.launch {
             repo.saveEntry(entry)
             loadedEntry = entry
+            ReminderSync.requestNow()
             onSaved()
         }
     }
@@ -153,6 +156,13 @@ class MainScreen(sealedActivity: SealedLightActivity) :
         AppDataStore.nourishRepository(lightContext.dataStore),
         AppDataStore.nourishState(lightContext.dataStore),
     )
+
+    // the periodic run keeps tomorrow's reminder scheduled even if the tool isn't opened
+    override fun willShow() {
+        super.willShow()
+        ReminderSync.attach(lightContext)
+        LightWork.enqueuePeriodic(lightContext, REMINDER_JOB_KEY, repeatInterval = 6.hours)
+    }
 
     private fun edit(title: String, text: String, onSubmit: (String) -> Unit) {
         editText(title = title, text = text, submitLabel = "DONE") { result ->
@@ -184,6 +194,14 @@ class MainScreen(sealedActivity: SealedLightActivity) :
             val signalRatings by viewModel.signalRatings.collectAsState()
             val tags by viewModel.tags.collectAsState()
             val viewYearMonth by viewModel.viewYearMonth.collectAsState()
+            val reminder by ReminderInbox.pending.collectAsState()
+
+            LaunchedEffect(reminder) {
+                val alert = reminder ?: return@LaunchedEffect
+                ReminderInbox.pending.value = null
+                viewModel.select(Tab.LOG)
+                alert.dismiss()
+            }
 
             LaunchedEffect(dataState) {
                 val ready = dataState as? DataState.Ready ?: return@LaunchedEffect
